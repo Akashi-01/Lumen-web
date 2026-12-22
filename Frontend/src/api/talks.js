@@ -2,7 +2,8 @@
 // Sab backend calls yahan centralize kiye hain — components ko fetch() ki
 // details jaanne ki zaroorat nahi, bas ye functions use karenge.
 
-const BASE_URL = "http://localhost:8080/api/talks";
+const API_ORIGIN = import.meta.env.VITE_API_URL || "http://localhost:8080";
+const BASE_URL = `${API_ORIGIN}/api/talks`;
 
 export async function getLatestTalks(page = 1, limit = 15) {
   const res = await fetch(`${BASE_URL}/latest?limit=${limit}&page=${page}`);

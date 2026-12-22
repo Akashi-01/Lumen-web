@@ -1,6 +1,7 @@
 // src/api/auth.js
 
-const BASE_URL = "http://localhost:8080/api/auth";
+const API_ORIGIN = import.meta.env.VITE_API_URL || "http://localhost:8080";
+const BASE_URL = `${API_ORIGIN}/api/auth`; 
 
 async function authRequest(path, { method = "GET", body, token } = {}) {
   const headers = { "Content-Type": "application/json" };

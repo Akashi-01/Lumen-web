@@ -1,6 +1,7 @@
 // src/api/saved.js
 
-const BASE_URL = "http://localhost:8080/api/saved";
+const API_ORIGIN = import.meta.env.VITE_API_URL || "http://localhost:8080";
+const BASE_URL = `${API_ORIGIN}/api/saved`;
 
 async function savedRequest(path, { method = "GET", token } = {}) {
   const res = await fetch(`${BASE_URL}${path}`, {
