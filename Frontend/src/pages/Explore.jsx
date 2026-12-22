@@ -4,39 +4,47 @@
 // This page picks up exactly where Home left off — starting at
 // HOME_PAGE_COUNT + 1 — and scrolls infinitely with no cap.
 import { useEffect, useState, useRef, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { getLatestTalks } from "../api/talks.js";
 import TalkCard from "../components/TalkCard.jsx";
 import TalkCardSkeleton from "../components/TalkCardSkeleton.jsx";
-import { HOME_PAGE_COUNT } from "../constants.js";
 
-const START_PAGE = HOME_PAGE_COUNT + 1; // page 5, i.e. talk #61 onward
 const SKELETON_COUNT = 15;
 
 export default function Explore() {
+  const [searchParams] = useSearchParams();
+  const initialPage = Math.max(parseInt(searchParams.get("page") || "1", 10) || 1, 1);
+
   const [talks, setTalks] = useState([]);
   const [status, setStatus] = useState("loading");
   const [errorMsg, setErrorMsg] = useState("");
-  const [page, setPage] = useState(START_PAGE);
+  const [page, setPage] = useState(initialPage);
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
 
   const loaderRef = useRef(null);
 
-  // initial load starts at START_PAGE, not page 1 — this is a
-  // continuation of the homepage list, not a fresh one.
   useEffect(() => {
-    getLatestTalks(START_PAGE)
-      .then(({ talks, hasMore }) => {
-        setTalks(talks);
-        setHasMore(hasMore);
+    setStatus("loading");
+    getLatestTalks(initialPage)
+      .then(async ({ talks: fetched, hasMore: more }) => {
+        if (fetched.length === 0 && initialPage > 1) {
+          const fallback = await getLatestTalks(1);
+          setTalks(fallback.talks);
+          setHasMore(fallback.hasMore);
+          setPage(1);
+        } else {
+          setTalks(fetched);
+          setHasMore(more);
+          setPage(initialPage);
+        }
         setStatus("ready");
       })
       .catch((err) => {
         setErrorMsg(err.message);
         setStatus("error");
       });
-  }, []);
+  }, [initialPage]);
 
   const loadMore = useCallback(() => {
     if (loadingMore || !hasMore) return;

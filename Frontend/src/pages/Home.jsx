@@ -2,10 +2,10 @@
 import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUser, faSearch, faRightFromBracket, faBookmark } from "@fortawesome/free-solid-svg-icons";
+import { faUser, faSearch, faRightFromBracket, faBookmark, faCompass } from "@fortawesome/free-solid-svg-icons";
 import { getLatestTalks, searchTalks } from "../api/talks.js";
 import { useAuth } from "../context/AuthContext.jsx";
-import { HOME_TALK_LIMIT } from "../constants.js";
+import { HOME_TALK_LIMIT, HOME_PAGE_COUNT } from "../constants.js";
 import TalkCard from "../components/TalkCard.jsx";
 import TalkCardSkeleton from "../components/TalkCardSkeleton.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
@@ -117,6 +117,13 @@ export default function Home() {
             <span className="hero__brand-name">Lumen</span>
           </div>
           <div className="hero__actions">
+            <button
+              className="hero__auth-btn hero__auth-btn--ghost"
+              onClick={() => navigate("/explore")}
+            >
+              <FontAwesomeIcon icon={faCompass} />
+              Explore
+            </button>
             {status === "ready" && (
               <button 
                 className="hero__auth-btn hero__auth-btn--ghost" 
@@ -230,7 +237,7 @@ export default function Home() {
             <p className="explore-more__text">
               You've seen our latest {HOME_TALK_LIMIT} talks.
             </p>
-            <Link to="/explore" className="explore-more__btn">
+            <Link to={`/explore?page=${HOME_PAGE_COUNT + 1}`} className="explore-more__btn">
               Explore more talks
               <span aria-hidden="true">→</span>
             </Link>
