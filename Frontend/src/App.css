@@ -129,6 +129,26 @@
   transform: translateY(-1px);
 }
 
+.hero__user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero__user-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--card-surface);
+  border: 1px solid var(--line);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .hero__eyebrow {
   display: inline-block;
   color: var(--ted-red);

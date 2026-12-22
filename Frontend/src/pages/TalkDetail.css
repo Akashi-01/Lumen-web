@@ -88,6 +88,44 @@
   opacity: 0.85;
 }
 
+.talk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.save-talk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--card-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.save-talk-btn:hover:not(:disabled) {
+  border-color: var(--ted-red);
+}
+
+.save-talk-btn--saved {
+  background: rgba(230, 43, 30, 0.14);
+  border-color: var(--ted-red);
+  color: var(--ted-red);
+}
+
+.save-talk-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 /* --- Related talks --- */
 .related-talks {
   margin-top: 48px;
