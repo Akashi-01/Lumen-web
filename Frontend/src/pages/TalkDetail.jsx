@@ -1,16 +1,37 @@
 // src/pages/TalkDetail.jsx
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faBookmark } from "@fortawesome/free-solid-svg-icons";
 import { getTalkById, getRelatedTalks } from "../api/talks.js";
+import { useAuth } from "../context/AuthContext.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
 import "./TalkDetail.css";
 
 export default function TalkDetail() {
   const { videoId } = useParams();
+  const navigate = useNavigate();
+  const { user, isTalkSaved, toggleSaveTalk } = useAuth();
   const [talk, setTalk] = useState(null);
   const [related, setRelated] = useState([]);
   const [status, setStatus] = useState("loading");
   const [errorMsg, setErrorMsg] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const saved = isTalkSaved(videoId);
+
+  async function handleToggleSave() {
+    if (!user) {
+      navigate("/login", { state: { from: `/talk/${videoId}` } });
+      return;
+    }
+    setSaving(true);
+    try {
+      await toggleSaveTalk(videoId);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   useEffect(() => {
     setStatus("loading");
@@ -66,9 +87,20 @@ export default function TalkDetail() {
             })}
         </p>
         {talk.description && <p className="talk-description">{talk.description}</p>}
-        <a href={talk.link} target="_blank" rel="noopener noreferrer" className="youtube-link">
-          Watch on YouTube
-        </a>
+        <div className="talk-actions">
+          <a href={talk.link} target="_blank" rel="noopener noreferrer" className="youtube-link">
+            Watch on YouTube
+          </a>
+          <button
+            type="button"
+            className={`save-talk-btn ${saved ? "save-talk-btn--saved" : ""}`}
+            onClick={handleToggleSave}
+            disabled={saving}
+          >
+            <FontAwesomeIcon icon={faBookmark} />
+            {saved ? "Saved" : "Save talk"}
+          </button>
+        </div>
       </div>
 
       {related.length > 0 && (

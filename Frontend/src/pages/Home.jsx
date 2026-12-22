@@ -2,8 +2,9 @@
 import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUser, faSearch } from "@fortawesome/free-solid-svg-icons";
+import { faUser, faSearch, faRightFromBracket, faBookmark } from "@fortawesome/free-solid-svg-icons";
 import { getLatestTalks, searchTalks } from "../api/talks.js";
+import { useAuth } from "../context/AuthContext.jsx";
 import { HOME_TALK_LIMIT } from "../constants.js";
 import TalkCard from "../components/TalkCard.jsx";
 import TalkCardSkeleton from "../components/TalkCardSkeleton.jsx";
@@ -15,6 +16,7 @@ const SKELETON_COUNT = 15; // match the 15 you request from getLatestTalks
 
 export default function Home() {
   const navigate = useNavigate();
+  const { user, loading: authLoading, logout } = useAuth();
   const [talks, setTalks] = useState([]);
   const [status, setStatus] = useState("loading");
   const [errorMsg, setErrorMsg] = useState("");
@@ -124,13 +126,45 @@ export default function Home() {
                 <FontAwesomeIcon icon={faSearch} />
               </button>
             )}
-            <button className="hero__auth-btn hero__auth-btn--ghost">
-              Log in
-            </button>
-            <button className="hero__auth-btn hero__auth-btn--solid">
-              <FontAwesomeIcon icon={faUser} />
-              Sign up
-            </button>
+            {!authLoading && user ? (
+              <div className="hero__user">
+                <button
+                  className="hero__auth-btn hero__auth-btn--ghost"
+                  onClick={() => navigate("/saved")}
+                >
+                  <FontAwesomeIcon icon={faBookmark} />
+                  Saved
+                </button>
+                <span className="hero__user-badge" title={user.email}>
+                  <FontAwesomeIcon icon={faUser} />
+                  <span>{user.name}</span>
+                </span>
+                <button
+                  className="hero__auth-btn hero__auth-btn--ghost"
+                  onClick={logout}
+                  aria-label="Log out"
+                >
+                  <FontAwesomeIcon icon={faRightFromBracket} />
+                  Log out
+                </button>
+              </div>
+            ) : !authLoading ? (
+              <>
+                <button
+                  className="hero__auth-btn hero__auth-btn--ghost"
+                  onClick={() => navigate("/login")}
+                >
+                  Log in
+                </button>
+                <button
+                  className="hero__auth-btn hero__auth-btn--solid"
+                  onClick={() => navigate("/signup")}
+                >
+                  <FontAwesomeIcon icon={faUser} />
+                  Sign up
+                </button>
+              </>
+            ) : null}
             <ThemeToggle />
           </div>
         </div>
