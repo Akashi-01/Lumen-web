@@ -16,7 +16,7 @@ app.use("/api/talks", talksRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/saved", savedRouter);
 
-const PORT = 8080;
+const PORT = process.env.PORT || 8080;
 const REFRESH_INTERVAL_MS = 15 * 60 * 1000; // re-check the feed every 15 min
 
 async function start() {
