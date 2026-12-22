@@ -57,6 +57,7 @@ export default function Home() {
   // we point people to /explore instead of scrolling forever.
   const loadMore = useCallback(() => {
     if (loadingMore || !hasMore || talks.length >= HOME_TALK_LIMIT) return;
+    setLoadingMore(true);
     const nextPage = page + 1;
     getLatestTalks(nextPage)
       .then(({ talks: newTalks, hasMore: more }) => {

@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Home from "./pages/Home.jsx";
 import TalkDetail from "./pages/TalkDetail.jsx";
 import Explore from "./pages/Explore.jsx";
-import SearchResults from "./pages/Searchresults.jsx"; // NEW
+import SearchResults from "./pages/SearchResults.jsx"; // NEW
 import "./App.css";
 
 
