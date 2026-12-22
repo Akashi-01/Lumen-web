@@ -8,7 +8,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { searchTalks } from "../api/talks.js";
 import TalkCard from "../components/TalkCard.jsx";
 import TalkCardSkeleton from "../components/TalkCardSkeleton.jsx";
-import FilterPanel from "../components/Filterpanel.jsx";
+import FilterPanel from "../components/FilterPanel.jsx";
 import SearchBar from "../components/SearchBar.jsx";
 import "./SearchResults.css";
 

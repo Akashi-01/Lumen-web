@@ -2,6 +2,7 @@
 const Parser = require("rss-parser");
 const Talk = require("../models/Talk");
 const { generateTags } = require("./autoTag");
+const { fetchVideoDetails } = require("./youtubeVideoDetails");
 
 const parser = new Parser();
 
@@ -46,9 +47,21 @@ async function syncTalksFromFeed() {
     const xml = await response.text();
     const feed = await parser.parseString(xml);
 
-        const ops = feed.items.map(item => {
+    const videoIds = feed.items.map(item => item.id?.split(":").pop()).filter(Boolean);
+    let detailsById = new Map();
+    const apiKey = process.env.YOUTUBE_API_KEY;
+    if (apiKey && videoIds.length) {
+      try {
+        detailsById = await fetchVideoDetails(videoIds, apiKey);
+      } catch (err) {
+        console.warn("Could not fetch video duration/views from YouTube API:", err.message);
+      }
+    }
+
+    const ops = feed.items.map(item => {
       const videoId = item.id?.split(":").pop();
       const description = item["media:group"]?.["media:description"]?.[0] || "";
+      const details = detailsById.get(videoId);
 
       const doc = {
         videoId,
@@ -60,6 +73,13 @@ async function syncTalksFromFeed() {
         description,
         tags: generateTags(item.title, description)   // NEW
       };
+
+      if (details?.durationSeconds !== null && details?.durationSeconds !== undefined) {
+        doc.durationSeconds = details.durationSeconds;
+      }
+      if (details?.viewCount !== null && details?.viewCount !== undefined) {
+        doc.viewCount = details.viewCount;
+      }
 
       return {
         updateOne: {

@@ -17,6 +17,7 @@ require("dotenv").config();
 const connectDB = require("./db");
 const Talk = require("../models/Talk");
 const { generateTags } = require("./autoTag");
+const { fetchVideoDetails } = require("./youtubeVideoDetails");
 
 const API_KEY = process.env.YOUTUBE_API_KEY;
 const CHANNEL_ID = process.env.YOUTUBE_CHANNEL_ID || "UCAuUUnT6oDeKwE6v1NGQxug"; // TED's official channel
@@ -94,51 +95,63 @@ async function fetchAllPlaylistItems(playlistId) {
 // Step 3: map the API's response shape onto our existing Talk schema and
 // upsert everything in one batched write — same pattern feedParser.js uses.
 async function upsertTalks(items) {
-  const ops = items
-    // Deleted/private videos still show up as playlist entries but with
-    // placeholder titles and no real videoId — skip those.
-    .filter((item) => {
-      const title = item.snippet?.title;
-      return (
-        item.snippet?.resourceId?.videoId &&
-        title !== "Private video" &&
-        title !== "Deleted video"
-      );
-    })
-      .map((item) => {
-      const videoId = item.snippet.resourceId.videoId;
-      const thumb = item.snippet.thumbnails;
-      const description = item.snippet.description || "";
+  // Deleted/private videos still show up as playlist entries but with
+  // placeholder titles and no real videoId — skip those.
+  const validItems = items.filter((item) => {
+    const title = item.snippet?.title;
+    return (
+      item.snippet?.resourceId?.videoId &&
+      title !== "Private video" &&
+      title !== "Deleted video"
+    );
+  });
 
-      const doc = {
-        videoId,
-        title: item.snippet.title,
-        link: `https://www.youtube.com/watch?v=${videoId}`,
-        publishedAt: item.snippet.publishedAt
-          ? new Date(item.snippet.publishedAt)
-          : undefined,
-        thumbnail:
-          thumb?.high?.url ||
-          thumb?.medium?.url ||
-          thumb?.default?.url ||
-          `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
-        description,
-        tags: generateTags(item.snippet.title, description),   // NEW
-      };
-
-      return {
-        updateOne: {
-          filter: { videoId },
-          update: { $set: doc },
-          upsert: true,
-        },
-      };
-    });
-
-  if (ops.length === 0) {
+  if (validItems.length === 0) {
     console.log("Nothing to upsert (no valid videos found).");
     return;
   }
+
+  const videoIds = validItems.map((item) => item.snippet.resourceId.videoId);
+  console.log(`Fetching duration and view counts for ${videoIds.length} videos...`);
+  const detailsById = await fetchVideoDetails(videoIds, API_KEY);
+
+  const ops = validItems.map((item) => {
+    const videoId = item.snippet.resourceId.videoId;
+    const thumb = item.snippet.thumbnails;
+    const description = item.snippet.description || "";
+    const details = detailsById.get(videoId);
+
+    const doc = {
+      videoId,
+      title: item.snippet.title,
+      link: `https://www.youtube.com/watch?v=${videoId}`,
+      publishedAt: item.snippet.publishedAt
+        ? new Date(item.snippet.publishedAt)
+        : undefined,
+      thumbnail:
+        thumb?.high?.url ||
+        thumb?.medium?.url ||
+        thumb?.default?.url ||
+        `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+      description,
+      tags: generateTags(item.snippet.title, description),   // NEW
+    };
+
+    if (details?.durationSeconds !== null && details?.durationSeconds !== undefined) {
+      doc.durationSeconds = details.durationSeconds;
+    }
+    if (details?.viewCount !== null && details?.viewCount !== undefined) {
+      doc.viewCount = details.viewCount;
+    }
+
+    return {
+      updateOne: {
+        filter: { videoId },
+        update: { $set: doc },
+        upsert: true,
+      },
+    };
+  });
 
   const result = await Talk.bulkWrite(ops);
   console.log(
